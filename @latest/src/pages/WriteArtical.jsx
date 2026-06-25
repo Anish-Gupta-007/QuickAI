@@ -8,9 +8,9 @@ axios.defaults.baseURL = import.meta.env.VITE_BASE_URL;
 
 const WriteArtical = () => {
   const articleLength = [
-    { length: 800, text: "Short (500-800 words)" },
-    { length: 1200, text: "Medium (800-1200 words)" },
-    { length: 1600, text: "Long (1200+ words)" },
+    { length: 800, words: "500", text: "Short (500 words)" },
+    { length: 1200, words: "800", text: "Medium (800 words)" },
+    { length: 1800, words: "1200", text: "Long (1200 words)" },
   ];
 
   const [selectedLength, setSelectedLength] = useState(articleLength[0]);
@@ -24,7 +24,7 @@ const WriteArtical = () => {
     e.preventDefault();
     try {
       setLoading(true);
-      const prompt = `Write a detailed article about ${input} in ${selectedLength.text} words.`;
+      const prompt = `Write a detailed, well-structured article about ${input}. The article must be approximately ${selectedLength.words} words long.`;
       const { data } = await axios.post(
         "/api/ai/generate-article",
         { prompt, length: selectedLength.length },
@@ -40,8 +40,8 @@ const WriteArtical = () => {
         toast.error(data.message);
       }
     } catch (error) {
-      console.error("Error generating article:", error);
-      toast.error(error.message);
+      // console.error("Error generating article:", error);
+      toast.error(error.response?.data?.message || "Something went wrong");
     }
     setLoading(false);
   };
@@ -53,7 +53,7 @@ const WriteArtical = () => {
         onSubmit={onSubmitHandler}
       >
         <div className="flex items-center gap-3">
-          <Sparkles className="w-6 text-[#4A7AFF]" />
+          <Sparkles className="w-6 text-[#10B981]" />
           <h1 className="text-xl font-semibold">Article Configuration</h1>
         </div>
         <p className="mt-6 text-sm font-medium">Article Topic</p>
@@ -87,7 +87,7 @@ const WriteArtical = () => {
         <br />
         <button
           disabled={loading}
-          className="w-full flex justify-center items-center gap-2 bg-linear-to-r from-[#226BFF] to-[#65ADFF] text-white px-4 py-2 mt-6 text-sm rounded-lg cursor-pointer"
+          className="w-full flex justify-center items-center gap-2 bg-gradient-to-r from-[#10B981] to-[#3B82F6] text-white px-4 py-2 mt-6 text-sm rounded-lg cursor-pointer"
         >
           {loading ? (
             <span className="w-4 h-4 my-1 rounded-full border-2 border-t-transparent animate-spin"></span>
@@ -101,7 +101,7 @@ const WriteArtical = () => {
       {/* Right col */}
       <div className="w-full max-w-lg p-4 bg-white rounded-lg flex flex-col border border-gray-200 min-h-96 max-h-150">
         <div className="flex items-center gap-3">
-          <Edit className="w-5 h-5 text-[#4A7AFF]" />
+          <Edit className="w-5 h-5 text-[#10B981]" />
           <h1 className="text-xl font-semibold">Generated article</h1>
         </div>
 

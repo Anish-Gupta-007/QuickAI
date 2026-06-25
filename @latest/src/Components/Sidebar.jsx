@@ -45,7 +45,7 @@ const Sidebar = ({ sidebar, setSidebar }) => {
               end={to === "/ai"}
               onClick={() => setSidebar(false)}
               className={({ isActive }) =>
-                `px-3.5 py-2.5 flex items-center gap-3 rounded ${isActive ? "bg-linear-to-r from-[#3C81F6] to-[#9234EA] text-white" : ""}`
+                `px-3.5 py-2.5 flex items-center gap-3 rounded ${isActive ? "bg-gradient-to-r from-[#10B981] to-[#3B82F6] text-white" : ""}`
               }
             >
               {({ isActive }) => (

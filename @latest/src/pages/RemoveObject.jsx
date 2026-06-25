@@ -39,8 +39,8 @@ const RemoveObject = () => {
         toast.error(data.message);
       }
     } catch (error) {
-      console.error("Error generating image:", error);
-      toast.error(error.message);
+      // console.error("Error generating image:", error);
+      toast.error(error.response?.data?.message || "Something went wrong");
     } finally {
       setLoading(false);
     }

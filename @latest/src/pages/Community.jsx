@@ -25,7 +25,7 @@ const Community = () => {
         toast.error(data.message);
       }
     } catch (error) {
-      toast.error("Failed to fetch creations");
+      toast.error(error.response?.data?.message || "Something went wrong");
     } finally {
       setLoading(false);
     }
@@ -51,7 +51,7 @@ const Community = () => {
         toast.error(data.message);
       }
     } catch (error) {
-      toast.error("Failed to fetch likes", error);
+      toast.error(error.response?.data?.message || "Something went wrong");
     }
   };
 

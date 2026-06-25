@@ -1,5 +1,6 @@
 import OpenAI from "openai";
 import sql from "../Configs/DB.js";
+import FormData from "form-data";
 import { clerkClient } from "@clerk/express";
 import axios from "axios";
 import { v2 as cloudinary } from "cloudinary";
@@ -29,7 +30,7 @@ export const generateArticle = async (req, res) => {
     }
 
     const response = await AI.chat.completions.create({
-      model: "gemini-2.0-flash",
+      model: "gemini-2.5-flash",
       messages: [
         {
           role: "user",
@@ -50,10 +51,14 @@ export const generateArticle = async (req, res) => {
         },
       });
     }
+
     res.json({ success: true, content });
     console.log("PLAN:", plan);
     console.log("FREE_USAGE:", free_usage);
   } catch (error) {
+    if (error.status === 429 || (error.message && error.message.includes("429"))) {
+      return res.status(429).json({ success: false, message: "your limit is over , try again in sometime" });
+    }
     res.status(500).json({ success: false, message: error.message });
     console.log(error.message);
   }
@@ -119,6 +124,9 @@ Rules:
     console.log("PLAN:", plan);
     console.log("FREE_USAGE:", free_usage);
   } catch (error) {
+    if (error.status === 429 || (error.message && error.message.includes("429"))) {
+      return res.status(429).json({ success: false, message: "your limit is over , try again in sometime" });
+    }
     res.status(500).json({ success: false, message: error.message });
     console.log(error.message);
   }
@@ -128,9 +136,12 @@ Rules:
 
 export const generateImage = async (req, res) => {
   try {
+    console.log("API HIT");
     const { userId } = req.auth();
     const { prompt, publish } = req.body;
     const plan = req.plan;
+
+    console.log("STEP 1");
 
     if (plan !== "premium") {
       return res.status(400).json({
@@ -138,9 +149,11 @@ export const generateImage = async (req, res) => {
         message: "Only premium users can generate images.",
       });
     }
-
+    console.log("STEP 2");
     const formData = new FormData();
     formData.append("prompt", prompt);
+
+    console.log("STEP 3");
     const { data } = await axios.post(
       "https://clipdrop-api.co/text-to-image/v1",
       formData,
@@ -149,17 +162,21 @@ export const generateImage = async (req, res) => {
         responseType: "arraybuffer",
       },
     );
+    console.log(process.env.CLIPDROP_API_KEY);
+    console.log("STEP 4");
 
     const base64Image = `data:image/png;base64,${Buffer.from(data, "binary").toString("base64")}`;
-
+    console.log("STEP 5");
     const { secure_url } = await cloudinary.uploader.upload(base64Image);
-
+    console.log("STEP 6");
     await sql`INSERT INTO creations (user_id, prompt, content, type,publish) VALUES (${userId}, ${prompt}, ${secure_url}, 'image', ${publish ?? false})`;
 
     res.json({ success: true, content: secure_url });
+    console.log("STEP 7");
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
     console.log(error.message);
+    console.log("catch block runing");
   }
 };
 
@@ -270,7 +287,7 @@ export const reviewResume = async (req, res) => {
     }
 
     const dataBuffer = fs.readFileSync(resume.path);
-    const pdfData = await pdfParse(dataBuffer);
+    const pdfData = await pdfParse(dataBuffer, { verbosityLevel: 0 });
 
     const prompt = `Review my resume and provide feedback: ${pdfData.text}`;
 

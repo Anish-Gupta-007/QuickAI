@@ -45,8 +45,8 @@ const BlogTitle = () => {
         toast.error(data.message);
       }
     } catch (error) {
-      console.error("Error generating blog title:", error);
-      toast.error(error.message);
+      // console.error("Error generating blog title:", error);
+      toast.error(error.response?.data?.message || "Something went wrong");
     } finally {
       setLoading(false);
     }
@@ -59,7 +59,7 @@ const BlogTitle = () => {
         onSubmit={onSubmitHandler}
       >
         <div className="flex items-center gap-3">
-          <Sparkles className="w-6 text-[#8E37EB]" />
+          <Sparkles className="w-6 text-[#10B981]" />
           <h1 className="text-xl font-semibold">Ai tittle Generator</h1>
         </div>
         <p className="mt-6 text-sm font-medium">Keyword</p>
@@ -93,7 +93,7 @@ const BlogTitle = () => {
         <br />
         <button
           disabled={loading}
-          className="w-full flex justify-center items-center gap-2 bg-linear-to-r from-[#C341F6] to-[#8E37EB] text-white px-4 py-2 mt-6 text-sm rounded-lg cursor-pointer"
+          className="w-full flex justify-center items-center gap-2 bg-gradient-to-r from-[#10B981] to-[#3B82F6] text-white px-4 py-2 mt-6 text-sm rounded-lg cursor-pointer"
         >
           {loading ? (
             <span className="w-4 h-4 my-1 rounded-full border-2 border-t-transparent animate-spin"></span>
@@ -107,7 +107,7 @@ const BlogTitle = () => {
       {/* Right col */}
       <div className="w-full max-w-lg p-4 bg-white rounded-lg flex flex-col border border-gray-200 min-h-96 ">
         <div className="flex items-center gap-3">
-          <Hash className="w-5 h-5 text-[#8E37EB]" />
+          <Hash className="w-5 h-5 text-[#10B981]" />
           <h1 className="text-xl font-semibold">Generated Tittle</h1>
         </div>
 
